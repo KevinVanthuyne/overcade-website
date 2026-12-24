@@ -131,6 +131,12 @@ Adding a language means: its code in `languages` in `_config.yml`, a `_data/<cod
 
 Tailwind purges against the `content` globs in `tailwind.config.js` (note `_games/**/*.md` — the games are nested per language). Templates in a new top-level directory need a glob added there, or their classes get stripped from the production build. Prefer Tailwind utilities; `_sass/` is for the few things utilities can't express (background images, masks, Splide thumbnail states).
 
+### Christmas decoration
+
+Pixel snow on the home page banner and a hat on the logo (`_includes/christmas/`) appear by themselves every year, from `christmas.first_day` up to and including `christmas.last_day` in `_config.yml`. The site is only rebuilt on a push, so the date is checked in the browser: `season.html.liquid` puts a `christmas` class on `<html>`, and everything else hangs off that class (`[.christmas_&]:block` in Tailwind). Add `?christmas` to any URL to see it outside the period.
+
+The snow drift at the bottom of the banner is painted in the background colour of the section below it (`gray-50`). Change one and the other has to follow.
+
 ### Third-party JS
 
 Splide (carousels) and lazysizes are loaded from CDNs, not npm — lazysizes in `_layouts/default.html`, Splide's CSS there and its JS in each template that uses it (`_layouts/game.html`, `_includes/sections/home-page-games-overview.html.liquid`). A page with a carousel must include the Splide script itself.

@@ -1,0 +1,17 @@
+<script>
+    // The site is only rebuilt on a push, so the browser checks whether it is Christmas time.
+    (() => {
+        const firstDay = '{{ site.christmas.first_day }}';
+        const lastDay = '{{ site.christmas.last_day }}';
+        const now = new Date();
+        const today = [now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+
+        // A period that runs past New Year has a last day that comes before its first day.
+        const inSeason = firstDay <= lastDay
+            ? today >= firstDay && today <= lastDay
+            : today >= firstDay || today <= lastDay;
+        const preview = new URLSearchParams(location.search).has('christmas');
+
+        document.documentElement.classList.toggle('christmas', inSeason || preview);
+    })();
+</script>

@@ -1,0 +1,89 @@
+<!-- One pixel taller than the banner, so rounding never leaves a dark line above the next section -->
+<canvas
+        id="snow"
+        class="hidden [.christmas_&]:block absolute inset-x-0 top-0 w-full h-[calc(100%+1px)] pointer-events-none [image-rendering:pixelated]"
+></canvas>
+
+<script>
+    (() => {
+        if (!document.documentElement.classList.contains('christmas')) return;
+
+        const FLAKE_SIZES = [3, 3, 4, 6];
+        const FLAKE_GRID = 3;
+        const DRIFT_BLOCK = 8;
+        // Background of the section below the banner (gray-50), so the drift flows into it.
+        const DRIFT_COLOR = '#f9fafb';
+
+        const canvas = document.getElementById('snow');
+        const context = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const flakes = [];
+        let frame;
+        let previousTime;
+
+        const createFlake = () => {
+            const size = FLAKE_SIZES[Math.floor(Math.random() * FLAKE_SIZES.length)];
+            return {
+                size,
+                x: Math.random(),
+                y: Math.random() * canvas.height,
+                speed: 12 + size * 7,
+                swayOffset: Math.random() * 2 * Math.PI,
+            };
+        };
+
+        const snapToGrid = (value) => Math.round(value / FLAKE_GRID) * FLAKE_GRID;
+
+        const draw = (time) => {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (const flake of flakes) {
+                const sway = Math.sin(time / 1400 + flake.swayOffset) * 14;
+                context.fillStyle = flake.size === 6 ? '#fff' : 'rgba(255, 255, 255, 0.75)';
+                context.fillRect(snapToGrid(flake.x * canvas.width + sway), snapToGrid(flake.y), flake.size, flake.size);
+            }
+
+            context.fillStyle = DRIFT_COLOR;
+            for (let x = 0; x < canvas.width; x += DRIFT_BLOCK) {
+                const wave = 3.4 + Math.sin(x / 90) * 1.8 + Math.sin(x / 37);
+                const height = Math.max(1, Math.round(wave)) * DRIFT_BLOCK;
+                context.fillRect(x, canvas.height - height, DRIFT_BLOCK, height);
+            }
+        };
+
+        const animate = (time) => {
+            // The cap keeps the flakes from jumping after the browser skipped frames.
+            const seconds = Math.min((time - previousTime) / 1000, 0.05);
+            previousTime = time;
+
+            for (const flake of flakes) {
+                flake.y += flake.speed * seconds;
+                if (flake.y > canvas.height) {
+                    flake.y = -flake.size;
+                    flake.x = Math.random();
+                }
+            }
+
+            draw(time);
+            frame = requestAnimationFrame(animate);
+        };
+
+        new ResizeObserver(() => {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            flakes.length = Math.min(flakes.length, Math.round(canvas.width / 14));
+            while (flakes.length < Math.round(canvas.width / 14)) flakes.push(createFlake());
+            draw(performance.now());
+        }).observe(canvas);
+
+        if (reducedMotion) return;
+
+        new IntersectionObserver((entries) => {
+            cancelAnimationFrame(frame);
+            if (entries.at(-1).isIntersecting) {
+                previousTime = performance.now();
+                frame = requestAnimationFrame(animate);
+            }
+        }).observe(canvas);
+    })();
+</script>

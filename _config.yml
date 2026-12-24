@@ -83,6 +83,12 @@ parallel_localization: false
 # Set to true to fail the build, instead of only warning, on a missing translation.
 i18n_strict: false
 
+# Christmas decoration: snow on the home page and a hat on the logo. It appears every
+# year on the first day and is gone again after the last day (month-day).
+christmas:
+  first_day: "12-07"
+  last_day: "01-06"
+
 # SEO
 title: Overcade
 tagline: Authentiek arcadeverhuur
